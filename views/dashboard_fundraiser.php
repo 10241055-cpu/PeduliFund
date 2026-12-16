@@ -181,9 +181,10 @@ $bisaBuatCampaign = !$akunDibekukan && !$adaTagihanLpj;
                                         <div class="d-flex flex-wrap gap-2 align-items-center">
                                             <?php if ($campaign['status_campaign'] === 'Aktif'): ?>
                                                 <a class="btn-pf-outline py-1 px-3" style="font-size: 11px;" href="<?= e(BASE_URL) ?>/donasi.php?id=<?= e((string) $campaign['id_campaign']) ?>">Donasi</a>
+                                                <a class="btn-pf-cta btn-pf-tabel" href="<?= e(BASE_URL) ?>/buat_campaign.php?id=<?= e((string) $idCampaign) ?>">Edit</a>
                                             <?php endif; ?>
-                                            <?php if ($campaign['status_campaign'] === 'Ditolak' && (int) ($campaign['jumlah_donasi'] ?? 0) === 0 && (int) ($campaign['jumlah_pencairan_menunggu'] ?? 0) === 0): ?>
-                                                <a class="btn-pf-cta btn-pf-tabel" href="<?= e(BASE_URL) ?>/buat_campaign.php?id=<?= e((string) $idCampaign) ?>">Perbaiki</a>
+                                            <?php if ($campaign['status_campaign'] === 'Ditolak'): ?>
+                                                <a class="btn-pf-cta btn-pf-tabel" href="<?= e(BASE_URL) ?>/buat_campaign.php?id=<?= e((string) $idCampaign) ?>">Revisi</a>
                                             <?php endif; ?>
                                             <?php if ($layakCair): ?>
                                                 <a class="btn-pf-cta btn-pf-tabel" href="<?= e(BASE_URL) ?>/pengajuan_pencairan.php?id_campaign=<?= e((string) $idCampaign) ?>">

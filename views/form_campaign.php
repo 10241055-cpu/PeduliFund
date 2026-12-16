@@ -1,17 +1,18 @@
 <?php
-$judulHalaman = $campaignEdit !== null ? 'Revisi Campaign' : 'Buat Campaign';
+$modeRevisi = $campaignEdit !== null && $campaignEdit['status_campaign'] === 'Ditolak';
+$judulForm = $campaignEdit === null ? 'Buat Campaign' : ($modeRevisi ? 'Revisi Campaign' : 'Edit Campaign');
+$judulHalaman = $judulForm;
 require __DIR__ . '/layout/header.php';
 $nilaiLama = static function (string $nama) use ($old): string {
     return e((string) ($old[$nama] ?? ''));
 };
-$modeRevisi = $campaignEdit !== null;
 ?>
 <section class="bagian-halaman">
     <div class="pf-tray">
         <div class="mb-4">
-            <h1 class="pf-h1"><?= $modeRevisi ? 'Revisi Campaign' : 'Buat Campaign' ?></h1>
+            <h1 class="pf-h1"><?= e($judulForm) ?></h1>
             <p class="pf-subjudul mb-0 mt-1">
-                <?= $modeRevisi
+                <?= $campaignEdit !== null
                     ? 'Perubahan pada campaign "' . e($campaignEdit['judul']) . '" akan kembali menunggu verifikasi admin.'
                     : 'Campaign baru akan berstatus Pending setelah dikirim.' ?>
             </p>
@@ -30,7 +31,7 @@ $modeRevisi = $campaignEdit !== null;
 
         <form action="<?= e(BASE_URL) ?>/kirim_campaign.php" method="post" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?= e(tokenCsrf()) ?>">
-            <?php if ($modeRevisi): ?>
+            <?php if ($campaignEdit !== null): ?>
                 <input type="hidden" name="id_campaign" value="<?= e((string) $campaignEdit['id_campaign']) ?>">
             <?php endif; ?>
             <div class="mb-3">
@@ -62,20 +63,26 @@ $modeRevisi = $campaignEdit !== null;
             </div>
             <div class="mb-3">
                 <label class="form-label" for="dokumen_campaign">Dokumen Campaign</label>
-                <input class="form-control" type="file" id="dokumen_campaign" name="dokumen_campaign" accept=".pdf,.jpg,.jpeg,.png" <?= $modeRevisi ? '' : 'required' ?>>
+                <input class="form-control" type="file" id="dokumen_campaign" name="dokumen_campaign" accept=".pdf,.jpg,.jpeg,.png" <?= $campaignEdit !== null ? '' : 'required' ?>>
                 <div class="form-text">
-                    <?= $modeRevisi
+                    <?= $campaignEdit !== null
                         ? 'Biarkan kosong untuk mempertahankan dokumen yang sudah diunggah. Format PDF/JPG/JPEG/PNG, maksimal 2 MB.'
                         : 'Wajib, format PDF/JPG/JPEG/PNG, maksimal 2 MB.' ?>
                 </div>
+                <?php if ($campaignEdit !== null && !empty($campaignEdit['dokumen_campaign'])): ?>
+                    <div class="form-text">Dokumen saat ini: <?= e($campaignEdit['dokumen_campaign']) ?></div>
+                <?php endif; ?>
             </div>
             <div class="mb-4">
                 <label class="form-label" for="gambar_campaign">Gambar Campaign (opsional)</label>
                 <input class="form-control" type="file" id="gambar_campaign" name="gambar_campaign" accept=".jpg,.jpeg,.png">
                 <div class="form-text">Format JPG/JPEG/PNG, maksimal 2 MB.</div>
+                <?php if ($campaignEdit !== null && !empty($campaignEdit['gambar_campaign'])): ?>
+                    <div class="form-text">Gambar saat ini: <?= e($campaignEdit['gambar_campaign']) ?></div>
+                <?php endif; ?>
             </div>
             <div class="d-flex gap-2">
-                <button class="btn-pf-cta" type="submit"><?= $modeRevisi ? 'Simpan Revisi' : 'Kirim Campaign' ?></button>
+                <button class="btn-pf-cta" type="submit"><?= $campaignEdit !== null ? ($modeRevisi ? 'Simpan Revisi' : 'Simpan Perubahan') : 'Kirim Campaign' ?></button>
                 <a class="btn-pf-outline" href="<?= e(BASE_URL) ?>/dashboard_fundraiser.php">Batal</a>
             </div>
         </form>

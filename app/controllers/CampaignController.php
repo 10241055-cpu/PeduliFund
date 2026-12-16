@@ -79,9 +79,10 @@ class CampaignController
         if ($campaignEdit !== null && !in_array($campaignEdit['status_campaign'], ['Pending', 'Ditolak', 'Aktif'], true)) {
             $campaignEdit = null;
         }
-        // Campaign berjejak donasi/pencairan tidak boleh direvisi: status kembali Pending
-        // akan menariknya dari publik bersama dana yang sudah terkumpul
-        if ($campaignEdit !== null && $this->punyaJejakAudit($idEdit)) {
+        // Campaign Aktif/Ditolak boleh diedit; dana dan riwayat donasinya tetap dipertahankan.
+        if ($campaignEdit !== null
+            && !in_array($campaignEdit['status_campaign'], ['Aktif', 'Ditolak'], true)
+            && $this->punyaJejakAudit($idEdit)) {
             setPesan('danger', 'Campaign yang sudah punya jejak donasi atau pengajuan pencairan tidak dapat direvisi demi jejak audit.');
             alihkan('dashboard_fundraiser.php');
         }
@@ -123,8 +124,10 @@ class CampaignController
             alihkan('dashboard_fundraiser.php');
         }
 
-        // Sama seperti gerbang form: campaign berjejak donasi/pencairan menolak revisi
-        if ($idEdit > 0 && $this->punyaJejakAudit($idEdit)) {
+        // Sama seperti gerbang form: campaign non-Aktif berjejak donasi/pencairan menolak revisi.
+        if ($idEdit > 0
+            && !in_array($campaignEdit['status_campaign'], ['Aktif', 'Ditolak'], true)
+            && $this->punyaJejakAudit($idEdit)) {
             setPesan('danger', 'Campaign yang sudah punya jejak donasi atau pengajuan pencairan tidak dapat direvisi demi jejak audit.');
             alihkan('dashboard_fundraiser.php');
         }

@@ -64,6 +64,31 @@ $adaDiPublik = array_reduce(
 );
 $cek($adaDiPublik, 'Campaign Aktif tampil di daftar campaign publik');
 $cek(!$campaignEntity->publikasikanKePublik($idCampaign1), 'Campaign yang sudah Aktif tidak bisa disetujui lagi');
+$daftarAktifFundraiser = $campaignEntity->ambilDaftarByFundraiser($idFundraiser, '', 'Aktif');
+$cek(array_reduce(
+    $daftarAktifFundraiser,
+    static fn (bool $ada, array $campaign): bool => $ada || (int) $campaign['id_campaign'] === $idCampaign1,
+    false
+), 'Filter Aktif menampilkan campaign milik fundraiser');
+
+$judulEditAktif = 'Campaign Uji Publikasi (Edit)';
+$pdo->prepare('UPDATE campaign SET dana_terkumpul = 5000 WHERE id_campaign = ?')->execute([$idCampaign1]);
+$hasilEditAktif = $campaignEntity->perbaruiCampaignRevisi($idCampaign1, $idFundraiser, [
+    'judul'            => $judulEditAktif,
+    'jenis'            => 'Sosial',
+    'deskripsi'        => 'Deskripsi campaign setelah diedit.',
+    'target_dana'      => 1500000.0,
+    'deadline'         => (new DateTimeImmutable('+30 days'))->format('Y-m-d'),
+    'dokumen_campaign' => 'uji_dokumen_campaign.pdf',
+    'gambar_campaign'  => null,
+]);
+$editAktif = $campaignEntity->ambilByIdUntukAdmin($idCampaign1);
+$cek($hasilEditAktif === $idCampaign1
+    && $editAktif !== null
+    && $editAktif['status_campaign'] === 'Pending'
+    && $editAktif['judul'] === $judulEditAktif
+    && (float) $editAktif['dana_terkumpul'] === 5000.0,
+    'Edit campaign Aktif memperbarui baris yang sama, mempertahankan dana, dan mengembalikannya ke Pending');
 
 // 5. Menolak tanpa alasan wajib ditolak sistem
 $idCampaign2 = $campaignEntity->simpanCampaign([
