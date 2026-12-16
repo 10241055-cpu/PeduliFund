@@ -43,7 +43,7 @@ $nilaiLama = static function (string $nama) use ($old): string {
                                 <?php elseif ($pengajuan['status_dokumen'] === 'Valid'): ?>
                                     Akun Anda terverifikasi sebagai penggalang dana.
                                 <?php else: ?>
-                                    Menunggu tinjauan admin (UI-012).
+                                    Menunggu tinjauan admin.
                                 <?php endif; ?>
                             </p>
                         </div>
@@ -97,7 +97,13 @@ $nilaiLama = static function (string $nama) use ($old): string {
                         </form>
                     <?php else: ?>
                         <div class="text-center py-4">
-                            <p class="mb-3" style="color: var(--text-body);">Pengajuan ulang baru dapat dilakukan <strong>14 hari setelah tanggal penolakan</strong>.</p>
+                            <?php if ($pengajuan !== null && $pengajuan['status_dokumen'] === 'Menunggu'): ?>
+                                <p class="mb-3" style="color: var(--text-body);">Pengajuan Anda masih menunggu tinjauan admin.</p>
+                            <?php elseif ($pengajuan !== null && $pengajuan['status_dokumen'] === 'Valid'): ?>
+                                <p class="mb-3" style="color: var(--text-body);">Akun Anda sudah terverifikasi sebagai penggalang dana.</p>
+                            <?php else: ?>
+                                <p class="mb-3" style="color: var(--text-body);">Pengajuan ulang baru dapat dilakukan <strong>14 hari setelah tanggal penolakan</strong>.</p>
+                            <?php endif; ?>
                             <a class="btn-pf-outline" href="<?= e(BASE_URL) ?>/dashboard_donatur.php">Kembali ke Dashboard</a>
                         </div>
                     <?php endif; ?>
